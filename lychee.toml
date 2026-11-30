@@ -1,0 +1,5 @@
+# Retry transient failures (e.g. 503 from github.com) before reporting an error.
+max_retries = 3
+retry_wait_time = 5
+# 429 means rate limited, not a broken link.
+accept = ["200..=299", "429"]
