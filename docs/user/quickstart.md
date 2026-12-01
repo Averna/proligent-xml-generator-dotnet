@@ -1,4 +1,4 @@
-# Quickstart
+﻿# Quickstart
 
 Install the NuGet package:
 
@@ -47,25 +47,30 @@ For more examples, see the fixtures in `test/Proligent.XmlGenerator.Tests/Expect
 ## Assembly traces (product genealogy)
 Use `AssemblyTrace` to export assembly, disassembly and "current assembly" facts as top-level `AssemblyTrace` elements.
 ```csharp
-var warehouse = new DataWareHouse(productUnit: new ProductUnit("SN-PARENT", "Product/Parent"));
-warehouse.AddProductUnit(new ProductUnit("SN-CHILD", "Product/Child"));
+var parent = new ProductUnit("SN-PARENT", "Product/Parent");
+var child = new ProductUnit("SN-CHILD", "Product/Child");
+var warehouse = new DataWareHouse(productUnit: parent);
+warehouse.AddProductUnit(child);
 // Product-unit child
 warehouse.AddAssemblyTrace(new AssemblyTrace(
-    new AssemblyTraceParent("Product/Parent", "SN-PARENT", referenceDesignator: "U1"),
-    AssemblyTraceChild.FromProductUnit("Product/Child", "SN-CHILD"),
+    parent,
+    child,
     AssemblyAction.ASSEMBLE,
+    "U1",
     new DateTime(2025, 3, 4, 5, 6, 7),
-    context: AssemblyTraceContext.FromOperationRunId("11111111-2222-3333-4444-555555555555"),
+    context: new AssemblyTraceContext("11111111-2222-3333-4444-555555555555", AssemblyTraceContextType.OperationRun),
     stationFullName: "Root/Station",
     operatorName: "Jane"));
 // Supplier component child (lot and serial are optional), quantity 4
 warehouse.AddAssemblyTrace(new AssemblyTrace(
-    new AssemblyTraceParent("Product/Parent", "SN-PARENT"),
-    AssemblyTraceChild.FromSupplierComponent("Acme", "PN-1", "Comp/Name", manufacturerLot: "LOT7"),
+    parent,
+    new ComponentUnitIdentifier("Acme", "PN-1", "Comp/Name", manufacturerLot: "LOT7"),
     AssemblyAction.DISASSEMBLE,
+    null,
     new DateTime(2025, 3, 5, 8, 0, 0),
     childComponentCount: 4));
-```
+// Linked to an OperationRun or SequenceRun object: pass it instead of a context
+// new AssemblyTrace(parent, child, AssemblyAction.ASSEMBLE, "U1", time, operationRun)```
 Notes:
 - The action time is mandatory and never defaults to the current time. It is serialized with a numeric timezone offset.
 - `SET_CURRENT` records when an existing assembly was observed and entered in the system, not necessarily when it was physically assembled.
@@ -74,3 +79,5 @@ Notes:
 - Adding a trace does not create product records. Use `AddProductUnit()` to export additional products after the primary one (set via the constructor or `SetProductUnit()`).
 - Traces are immutable facts in Proligent, identified by parent (including reference designator), child, action and action time. They cannot be updated or deleted.
 - Not supported: tracked-component associations, custom data, assembly rules. XSD validity does not guarantee ingestion by every DIT version.
+
+

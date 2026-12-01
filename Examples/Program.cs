@@ -1,4 +1,4 @@
-using Proligent.XmlGenerator;
+﻿using Proligent.XmlGenerator;
 
 string? destinationFolder = null;
 
@@ -121,15 +121,18 @@ var warehouse3 = new DataWareHouse(
     productUnit: new ProductUnit("ParentSerial", "Product/Parent", manufacturer: "Averna")
 );
 warehouse3.AddProductUnit(new ProductUnit("ChildSerial", "Product/Child", manufacturer: "Averna"));
-var parent = new AssemblyTraceParent("Product/Parent", "ParentSerial", referenceDesignator: "U1");
-// Product-unit child, linked to an existing operation run by its object.
+var parent = new ProductUnit("ParentSerial", "Product/Parent", manufacturer: "Averna");
+var child = new ProductUnit("ChildSerial", "Product/Child", manufacturer: "Averna");
+warehouse3.AddProductUnit(child);
+// Product-unit child, linked to an existing operation run.
 warehouse3.AddAssemblyTrace(
     new AssemblyTrace(
         parent,
-        AssemblyTraceChild.FromProductUnit("Product/Child", "ChildSerial"),
+        child,
         AssemblyAction.ASSEMBLE,
-        actionTime: new DateTime(2025, 3, 4, 8, 30, 0),
-        context: AssemblyTraceContext.FromOperationRun(operation),
+        "U1",
+        new DateTime(2025, 3, 4, 8, 30, 0),
+        operation,
         stationFullName: "Station/readme_example",
         operatorName: "Jane"
     )
@@ -138,14 +141,10 @@ warehouse3.AddAssemblyTrace(
 warehouse3.AddAssemblyTrace(
     new AssemblyTrace(
         parent,
-        AssemblyTraceChild.FromSupplierComponent(
-            manufacturer: "Acme",
-            manufacturerPartNumber: "PN-100",
-            componentFullName: "Component/Resistor",
-            manufacturerLot: "LOT-7"
-        ),
+        new ComponentUnitIdentifier("Acme", "PN-100", "Component/Resistor", manufacturerLot: "LOT-7"),
         AssemblyAction.DISASSEMBLE,
-        actionTime: new DateTime(2025, 3, 5, 9, 0, 0),
+        "U1",
+        new DateTime(2025, 3, 5, 9, 0, 0),
         childComponentCount: 4
     )
 );
@@ -153,17 +152,19 @@ warehouse3.AddAssemblyTrace(
 warehouse3.AddAssemblyTrace(
     new AssemblyTrace(
         parent,
-        AssemblyTraceChild.FromSupplierComponent("Acme", "PN-200", "Component/Chip", manufacturerSerialNumber: "SN-1"),
+        new ComponentUnitIdentifier("Acme", "PN-200", "Component/Chip", manufacturerSerialNumber: "SN-1"),
         AssemblyAction.SET_CURRENT,
-        actionTime: new DateTime(2025, 3, 6, 10, 0, 0)
+        "U1",
+        new DateTime(2025, 3, 6, 10, 0, 0)
     )
-);
-string example3File = warehouse3.SaveXml(destinationFolder: destinationFolder);
+);string example3File = warehouse3.SaveXml(destinationFolder: destinationFolder);
 var validation3 = XmlValidator.ValidateXmlSafe(example3File);
 Console.WriteLine($"Example 3 is valid:{validation3.IsValid}");
 if (!validation3.IsValid)
 {
     Console.WriteLine($"{validation3.Message}");
 }
+
+
 
 
