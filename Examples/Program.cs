@@ -157,7 +157,8 @@ warehouse3.AddAssemblyTrace(
         "U1",
         new DateTime(2025, 3, 6, 10, 0, 0)
     )
-);string example3File = warehouse3.SaveXml(destinationFolder: destinationFolder);
+);
+string example3File = warehouse3.SaveXml(destinationFolder: destinationFolder);
 var validation3 = XmlValidator.ValidateXmlSafe(example3File);
 Console.WriteLine($"Example 3 is valid:{validation3.IsValid}");
 if (!validation3.IsValid)
