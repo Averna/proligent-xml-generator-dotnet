@@ -116,12 +116,11 @@ if (!validation2.IsValid)
 ////////////////////////
 // Example 3 (assembly traces)
 ////////////////////////
+var parent = new ProductUnit("ParentSerial", "Product/Parent", manufacturer: "Averna");
 var warehouse3 = new DataWareHouse(
     topProcess: process,
-    productUnit: new ProductUnit("ParentSerial", "Product/Parent", manufacturer: "Averna")
+    productUnit: parent
 );
-warehouse3.AddProductUnit(new ProductUnit("ChildSerial", "Product/Child", manufacturer: "Averna"));
-var parent = new ProductUnit("ParentSerial", "Product/Parent", manufacturer: "Averna");
 var child = new ProductUnit("ChildSerial", "Product/Child", manufacturer: "Averna");
 warehouse3.AddProductUnit(child);
 // Product-unit child, linked to an existing operation run.
