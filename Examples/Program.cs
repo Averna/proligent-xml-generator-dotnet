@@ -113,3 +113,58 @@ if (!validation2.IsValid)
 {
     Console.WriteLine($"{validation2.Message}");
 }
+////////////////////////
+// Example 3 (assembly traces)
+////////////////////////
+var parent = new ProductUnit("ParentSerial", "Product/Parent", manufacturer: "Averna");
+var warehouse3 = new DataWareHouse(
+    topProcess: process,
+    productUnit: parent
+);
+var child = new ProductUnit("ChildSerial", "Product/Child", manufacturer: "Averna");
+warehouse3.AddProductUnit(child);
+// Product-unit child, linked to an existing operation run.
+warehouse3.AddAssemblyTrace(
+    new AssemblyTrace(
+        parent,
+        child,
+        AssemblyAction.ASSEMBLE,
+        "U1",
+        new DateTime(2025, 3, 4, 8, 30, 0),
+        operation,
+        stationFullName: "Station/readme_example",
+        operatorName: "Jane"
+    )
+);
+// Supplier component child, disassembled 4 units, no execution context.
+warehouse3.AddAssemblyTrace(
+    new AssemblyTrace(
+        parent,
+        new ComponentUnitIdentifier("Acme", "PN-100", "Component/Resistor", manufacturerLot: "LOT-7"),
+        AssemblyAction.DISASSEMBLE,
+        "U1",
+        new DateTime(2025, 3, 5, 9, 0, 0),
+        childComponentCount: 4
+    )
+);
+// SET_CURRENT: time the existing assembly was observed and entered, not when it was built.
+warehouse3.AddAssemblyTrace(
+    new AssemblyTrace(
+        parent,
+        new ComponentUnitIdentifier("Acme", "PN-200", "Component/Chip", manufacturerSerialNumber: "SN-1"),
+        AssemblyAction.SET_CURRENT,
+        "U1",
+        new DateTime(2025, 3, 6, 10, 0, 0)
+    )
+);
+string example3File = warehouse3.SaveXml(destinationFolder: destinationFolder);
+var validation3 = XmlValidator.ValidateXmlSafe(example3File);
+Console.WriteLine($"Example 3 is valid:{validation3.IsValid}");
+if (!validation3.IsValid)
+{
+    Console.WriteLine($"{validation3.Message}");
+}
+
+
+
+
